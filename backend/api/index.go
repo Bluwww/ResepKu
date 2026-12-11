@@ -80,5 +80,12 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": initErr.Error()})
 		return
 	}
+	if p := r.URL.Query().Get("__path"); p != "" {
+		q := r.URL.Query()
+		q.Del("__path")
+		r.URL.Path = p
+		r.URL.RawPath = ""
+		r.URL.RawQuery = q.Encode()
+	}
 	appHandler.ServeHTTP(w, r)
 }
